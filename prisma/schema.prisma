@@ -1,0 +1,643 @@
+generator client {
+    provider = "prisma-client-js"
+}
+datasource db {
+    provider = "mysql"
+    url      = env("DATABASE_URL")
+}
+
+model Client {
+    id                  Int            @id @default(autoincrement())
+    domain              String?        @unique
+    company             String?
+    location            String?
+    phone_number        String?
+    name                String?
+    plan                String?
+    limited_contact     String?
+    amount              Int?
+    limited_storage     String?
+    type_storage        String?
+    revenue             Int?
+    status              String?
+    due_date            String?
+    auto_block          Boolean
+    limited_user        String?
+    limited_pipeline    String?
+    library_storage     String?
+    deal_tracking       String?
+    is_block            Boolean?
+    createdAt           DateTime                        @default(now())
+    updatedAt           DateTime                        @default(now())
+
+    user                        Users[]                 @relation("Client")
+    client_usage                Client_Usage[]          @relation("ClientUsage")
+    client_role                 Roles[]                 @relation("ClientRole")
+    client_permission           Permissions[]           @relation("ClientPermission")
+    sub_clients                 Sub_Clients[]           @relation("SubClient")
+    contact_cagegory            Contact_Categories[]    @relation("ClientContactCategory")
+    contact                     Contact[]               @relation("ClientContact")
+    contact_sharing             Contact_Sharing[]       @relation("ClientContactSharing")
+    contact_attachments         Contact_Attachments[]   @relation("ClientContactAttachments")
+    product_categories          Product_Categories[]    @relation("ClientProductCategories")
+    product                     Product[]               @relation("ClientProduct")
+    product_attachment          Product_Attachments[]   @relation("ClientProductAttachments")
+    pipeline                    Pipelines[]             @relation("ClientPipeline")
+    sale_target                 Sale_Target[]           @relation("ClientSaleTarget")
+    share_pipeline              Share_Pipelines[]       @relation("ClientSharePipeline")
+    pipeline_stages             Pipeline_Stages[]       @relation("ClientPipeline")
+    deals                       Deals[]                 @relation("ClientDeals")
+    deal_attachments            Deal_Attachments[]      @relation("ClientDealAttachments")
+    deal_teams                  Deal_Teams[]            @relation("ClientDealTeams")
+    thumbnail                   Product_Thumbnail[]     @relation("ClientProductThumbnail")
+
+}
+model Sub_Clients {
+    id              Int                 @id @default(autoincrement())
+    client_id       Int?
+    domain          String?
+    email           String? 
+    role            String?
+    auto_block      Boolean
+    is_block        Boolean
+    createdBy       Int?
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    client         Client?          @relation("SubClient",fields: [client_id], references: [id])
+}
+model Client_Usage {
+    id                  Int            @id @default(autoincrement())
+    client_id           Int?
+    user_usage          String?
+    pipeline_usage      String?
+    contact_usage       String?
+    deal_usage          String?
+    library_usage       String?
+    storage_usage       String?
+    type_storage        String?
+    createdAt           DateTime        @default(now())
+    updatedAt           DateTime        @default(now())
+
+    client              Client?         @relation("ClientUsage", fields: [client_id], references: [id])
+}
+model Users {
+    id              Int    @id @default(autoincrement()) 
+    client_id       Int?
+    domain          String?
+    email           String @unique
+    password_hash   String        
+    name            String?
+    avatar_url      String?
+    role            String?
+    status          String?
+    last_login      String?
+    company         String?
+
+    fcmToken          String?  // ADD THIS LINE
+    fcmTokenUpdatedAt DateTime? // ADD THIS LINE (optional)
+
+    joined          DateTime @default(now())
+    createdAt       DateTime @default(now())
+    updatedAt       DateTime @default(now())
+    deletedAt       DateTime @default(now())
+    // Relationships
+    client              Client?                 @relation("Client", fields: [client_id], references: [id])
+    sessions            Sessions[]              @relation("UserSessions")
+    preferences         User_Preferences?       @relation("UserPreferences")
+    roles               Roles[]                 @relation("Roles")
+    permissions         Permissions[]           @relation("Permissions")
+    contactCategories   Contact_Categories[]    @relation("ContactCategories")
+    contact             Contact[]               @relation("Contacts")
+    notes               Notes[]                 @relation("Notes")
+    shared_contacts_sharing Contact_Sharing[]   @relation("SharedContacts")
+    product_categories  Product_Categories[]    @relation("ProductCategories")
+    product             Product[]               @relation("Product")
+    // deletedProducts     Product[]               @relation("DeletedByUser") 
+    pipelines           Pipelines[]             @relation("PipelinesUser")
+    pipeline_stages     Pipeline_Stages[]       @relation("PipelineStageUsers")
+    deals               Deals[]                 @relation("DealUsers")
+    shared_notes        Note_Sharing[]          @relation("SharedNotes")
+    share_pipeline      Share_Pipelines[]       @relation("UserSharePipeline")
+    contact_history     Contact_History[]       @relation("UserContactHistory")
+    monthly_notes       Monthly_Note[]          @relation("UserMonthlyNotes")
+    board_columns       Board_Column[]          @relation("UserBoardColumns")
+    tasks               Tasks[]                 @relation("UserTasks")
+    assignedTasks Tasks[]                       @relation("TaskAssignee")
+    task_collaborators  Task_Collaborators[]    @relation("UserTaskCollaborators")
+    task_status_collaborators Task_Status_Collaborators[] @relation("UserTaskStatusCollaborators")
+}
+model Sessions {
+    id          String  @id  @default(uuid())
+    token       String  @unique
+    // Foreign Key
+    user_id     Int
+    ip_address  String?
+    expiresAt   DateTime @default(now())
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @default(now())
+    // Relationship
+    user        Users    @relation("UserSessions", fields: [user_id], references: [id])
+}
+
+model User_Preferences {
+    id            Int      @id @default(autoincrement())
+    // Foreign Key
+    user_id       Int?     @unique
+    theme         String?
+    language      String?
+    settings_json String?
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @default(now())
+    // Relationship
+    user          Users?   @relation("UserPreferences", fields: [user_id], references: [id])
+}
+
+model Roles {
+    id              Int                 @id @default(autoincrement())
+    client_id       Int?
+    domain          String? 
+    user_id         Int
+    role_name       String
+    color           String?
+    description     String?
+    createdAt       DateTime            @default(now())
+    updatedAt       DateTime            @default(now())
+    user            Users?              @relation("Roles", fields: [user_id], references: [id])
+
+    permissions     Permissions[]       @relation("Permissions")
+    client          Client?             @relation("ClientRole",fields: [client_id], references: [id])
+}
+
+model Permissions {
+    id              Int             @id @default(autoincrement())
+    client_id       Int?
+    domain          String? 
+    user_id         Int
+    role_id         Int?
+    name            String?
+    url             String?
+    category        String?
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    user            Users?          @relation("Permissions", fields: [user_id], references: [id])
+    role            Roles?          @relation("Permissions", fields: [role_id], references: [id])
+    client          Client?         @relation("ClientPermission", fields: [client_id], references: [id])
+}
+
+model Contact_Categories {
+    id          Int         @id     @default(autoincrement())
+    client_id   Int?
+    domain      String?
+    user_id     Int?
+    role        String?
+    name        String?
+    color       String?
+    createdAt   DateTime    @default(now())
+    updatedAt   DateTime    @default(now())
+
+    user        Users?      @relation("ContactCategories", fields: [user_id], references: [id])
+    category    Contact[]   @relation("Contact")
+    client      Client?     @relation("ClientContactCategory", fields: [client_id], references: [id])
+}
+
+model Contact {
+    id              Int             @id @default(autoincrement())
+    client_id       Int?
+    domain          String?
+    category_id     Int?
+    name            String?
+    user_id         Int?
+    role            String?     
+    email           String          
+    phone           String?        
+    company         String?
+    position        String?
+    address         String?
+    website         String?
+    notes           String?
+    map_link        String?
+    is_shared       Boolean?
+    createdAt       DateTime         @default(now())
+    updatedAt       DateTime         @default(now())
+    deletedAt       String?
+    deleted_by      String?
+    is_archive      Boolean?
+
+    contact_category    Contact_Categories?        @relation("Contact", fields: [category_id], references: [id])
+    contact_sharing     Contact_Sharing[]          @relation("ContactSharing")
+    contact_attachments Contact_Attachments[]      @relation("ContactAttachments")
+    user                Users?                     @relation("Contacts", fields: [user_id], references: [id])
+    deals               Deals[]                    @relation("DealContacts")
+    client              Client?                    @relation("ClientContact", fields: [client_id], references: [id])
+    contact_history     Contact_History[]          @relation("ContactHistory")
+ 
+}
+
+model Contact_History {
+    id          Int             @id @default(autoincrement())
+    contact_id  Int
+    user_id     Int?     
+    action      String    
+    details     String?  
+    createdAt   DateTime        @default(now())
+    updatedAt   DateTime        @default(now())
+
+    contact     Contact         @relation("ContactHistory", fields: [contact_id], references: [id])
+    user        Users?          @relation("UserContactHistory", fields: [user_id], references: [id])
+
+}
+model Contact_Sharing {
+    id                      Int             @id @default(autoincrement())
+    client_id               Int?
+    domain                  String?
+    contact_id              Int?
+    shared_with_user_id     Int?
+    permissions             String?
+    createdAt               DateTime        @default(now())
+    updatedAt               DateTime        @default(now())
+
+    contact                 Contact?        @relation("ContactSharing", fields: [contact_id], references: [id])
+    shared_with_user        Users?          @relation("SharedContacts", fields: [shared_with_user_id], references: [id])
+    client                  Client?         @relation("ClientContactSharing", fields: [client_id], references: [id])
+}
+
+model Contact_Attachments {
+    id                      Int              @id @default(autoincrement())
+    client_id               Int?
+    domain                  String?
+    contact_id              Int?
+    file_name               String?
+    file_url                String?
+    file_size               String?
+    file_type               String?
+    file_size_unit          String?
+    extension               String?
+    createdAt               DateTime @default(now())
+    updatedAt               DateTime @default(now())
+
+    contact Contact?        @relation("ContactAttachments", fields: [contact_id], references: [id])
+    client  Client?         @relation("ClientContactAttachments", fields: [client_id], references: [id])
+}
+
+model Notes {
+    id               Int                @id @default(autoincrement())
+    title            String
+    content          String?            @db.Text
+    color            String?
+    domain          String?
+    user_id          Int?
+    createdAt        DateTime           @default(now())
+    updatedAt        DateTime           @default(now())
+    last_edited_at   DateTime?          @default(now())
+    // Relationships
+    user             Users?             @relation("Notes", fields: [user_id], references: [id])
+    note_sharing     Note_Sharing[]     @relation("NoteSharing")
+}
+
+model Notifications {
+    id         Int      @id @default(autoincrement())
+    user_id    Int?
+    email      String?
+    domain     String?
+    message    String?
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @default(now())
+}
+
+model Product_Categories {
+    id              Int             @id @default(autoincrement())
+    domain          String?
+    client_id       Int?
+    user_id         Int?
+    name            String?
+    description     String?
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    user            Users?          @relation("ProductCategories", fields: [user_id], references: [id])
+    product         Product[]       @relation("CategoryProducts")
+    client          Client?         @relation("ClientProductCategories", fields: [client_id], references: [id])
+}
+
+model Product {
+    id              Int      @id @default(autoincrement())
+    domain          String?
+    client_id       Int?
+    category_id     Int?
+    user_id         Int?
+    name            String?
+    role            String?
+    price_usd       Float
+    price_khr       Int
+    description     String?
+    link            String?
+    status          String?
+    is_archive      Boolean?
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+    category        Product_Categories?         @relation("CategoryProducts", fields: [category_id], references: [id])
+    user            Users?                      @relation("Product", fields: [user_id], references: [id])
+    attachments     Product_Attachments[]       @relation("ProductAttachments")
+
+    deals           Deals[]                     @relation("DealProducts")
+    client          Client?                     @relation("ClientProduct", fields: [client_id], references: [id])
+    thumbnails      Product_Thumbnail[]        @relation("ProductThumbnail")
+}
+model Product_Attachments {
+    id              Int             @id    @default(autoincrement())
+    domain          String?
+    client_id       Int?
+    product_id      Int?
+    file_name       String?
+    file_url        String?
+    file_size       String?
+    file_type       String?
+    extention       String?
+    external_link   String?
+    file_size_unit  String?
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    product         Product?        @relation("ProductAttachments", fields: [product_id], references: [id])
+    client          Client?         @relation("ClientProductAttachments", fields: [client_id], references: [id])
+}
+
+model Product_Thumbnail {
+    id                  Int             @id @default(autoincrement())
+    domain              String?
+    client_id           Int?
+    product_id          Int?
+    thumbnail           String?
+    thumbnail_size      String?
+    thumbnail_type      String?
+    extention           String?
+    thumbnail_size_unit String?
+    createdAt           DateTime        @default(now())
+    updatedAt           DateTime        @default(now())
+
+    product             Product?        @relation("ProductThumbnail", fields: [product_id], references: [id])
+    client              Client?         @relation("ClientProductThumbnail", fields: [client_id], references: [id])
+}
+
+model Pipelines {
+    id                  Int                 @id @default(autoincrement())
+    domain              String?
+    client_id           Int?
+    user_id             Int?
+    role                String?
+    name                String?
+    description         String?
+    is_shared           Boolean?
+    createdAt           DateTime                @default(now())
+    updatedAt           DateTime                @default(now())
+
+    user                Users?                  @relation("PipelinesUser", fields: [user_id], references: [id])
+    sale_target         Sale_Target[]           @relation("SaleTarget")
+    share_pipelines     Share_Pipelines[]       @relation("SharePipelines")
+    deals               Deals[]                 @relation("PipelineDeals")
+    client              Client?                 @relation("ClientPipeline", fields: [client_id], references: [id])
+    stages              Pipeline_Stages[]       @relation("PipelineStage")
+    
+}
+
+model Sale_Target {
+    id                      Int             @id @default(autoincrement())
+    domain                  String?
+    client_id               Int?
+    pipeline_id             Int?
+    user_id                 Int?
+    role                    String?
+    period_type             String?
+    monthly_target_usd      Float
+    quarterly_target_usd    Float
+    yearly_target_usd       Float
+    monthly_target_khr      Float
+    quarterly_target_khr    Float
+    yearly_target_khr       Float
+    status                  String?
+    createdAt               DateTime        @default(now())
+    updatedAt               DateTime        @default(now())
+
+    pipelines               Pipelines?      @relation("SaleTarget", fields: [pipeline_id], references: [id])
+    client                  Client?         @relation("ClientSaleTarget", fields: [client_id], references: [id])
+}
+
+model Share_Pipelines {
+    id                  Int                 @id @default(autoincrement())
+    domain              String?
+    client_id           Int?
+    pipeline_id         Int?
+    invited_by          Int?
+    status_share        String?
+    email               String             
+    permission          String?
+    createdAt           DateTime            @default(now())
+    updatedAt           DateTime            @default(now())
+
+    users               Users?             @relation("UserSharePipeline", fields: [invited_by], references: [id])
+    pipelines           Pipelines?          @relation("SharePipelines", fields: [pipeline_id], references: [id])
+    client              Client?             @relation("ClientSharePipeline", fields: [client_id], references: [id])
+}   
+
+model Pipeline_Stages {
+    id                  Int             @id @default(autoincrement())
+    domain              String?
+    pipeline_id         Int?
+    client_id           Int?
+    user_id             Int?
+    role                String?
+    name                String?
+    color               String?
+    probability         Int?
+    is_permanent        Boolean?
+    order_stage         Int      @default(0)
+    createdAt           DateTime        @default(now())
+    updatedAt           DateTime        @default(now())
+
+    user                Users?          @relation("PipelineStageUsers", fields: [user_id], references: [id])
+    deals               Deals[]         @relation("DealStages")
+    client              Client?         @relation("ClientPipeline", fields: [client_id], references: [id])
+    pipeline            Pipelines?      @relation("PipelineStage", fields: [pipeline_id], references: [id])
+}
+
+model Deals {
+    id                          Int     @id @default(autoincrement())
+    domain                      String?
+    client_id                   Int?
+    pipeline_id                 Int?
+    user_id                     Int?
+    contact_id                  Int?
+    product_id                  Int?
+    stage_id                    Int?
+    title                       String?
+    value_usd                   Float
+    value_khr                   Int
+    expected_close_date         String?
+    notes                       String?
+    status                      String?
+    createdAt           DateTime            @default(now())
+    updatedAt           DateTime            @default(now())
+
+    pipeline            Pipelines?          @relation("PipelineDeals", fields: [pipeline_id], references: [id])
+    user                Users?              @relation("DealUsers", fields: [user_id], references: [id], onDelete: Cascade)
+    contact             Contact?            @relation("DealContacts", fields: [contact_id], references: [id])
+    product             Product?            @relation("DealProducts", fields: [product_id], references: [id])
+    pipeline_stage      Pipeline_Stages?    @relation("DealStages", fields: [stage_id], references: [id])
+    deal_teams          Deal_Teams[]        @relation("DealTeams")
+    client              Client?             @relation("ClientDeals", fields: [client_id], references: [id])
+    deal_attachments    Deal_Attachments[]  @relation("DealAttachments")
+}
+
+model Deal_Attachments {
+    id              Int      @id @default(autoincrement())
+    domain          String?
+    client_id       Int?
+    deal_id         Int?
+    file_name       String?
+    file_url        String?
+    file_size       String?
+    file_type       String?
+    extention       String?
+    file_size_unit  String?
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    client          Client?         @relation("ClientDealAttachments", fields: [client_id], references: [id])
+    deal            Deals?          @relation("DealAttachments", fields: [deal_id], references: [id])
+}
+
+model Deal_Teams {
+    id              Int             @id @default(autoincrement())
+    domain          String?
+    email           String?
+    name            String?
+    client_id       Int?
+    deal_id         Int?
+    user_id         Int?
+    role            String?
+    assign_by_id    Int?
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+    deals           Deals?          @relation("DealTeams", fields: [deal_id], references: [id])
+    client          Client?         @relation("ClientDealTeams", fields: [client_id], references: [id])
+}
+
+model Note_Sharing {
+    id              Int             @id @default(autoincrement())
+    note_id         Int
+    user_id         Int?
+    domain          String?
+    is_owner        Boolean         @default(false)
+    status         NoteStatus     @default(actived)
+    is_pinned      Boolean         @default(false)
+    permission     NotePermission  @default(edit)
+    //add reminder
+    remind_date      DateTime?
+    remind_time      String?
+    repeat          String?
+
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    note            Notes?          @relation("NoteSharing", fields: [note_id], references: [id])
+    shared_with_user Users?         @relation("SharedNotes", fields: [user_id], references: [id])
+}
+
+enum NoteStatus {
+    actived
+    archived
+    trashed
+}
+
+enum NotePermission {
+    view
+    edit
+    admin
+}
+
+model Monthly_Note {
+    id              Int             @id @default(autoincrement())
+    user_id         Int
+    domain         String?
+    content       String            @db.Text
+    month          Int
+    year           Int
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    user            Users?         @relation("UserMonthlyNotes", fields: [user_id], references: [id])
+}
+
+model Board_Column{
+    id              Int             @id @default(autoincrement())
+    user_id         Int
+    domain         String?
+    name            String
+    color           String
+    position        Int
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    @@unique([user_id, domain, name])
+    user            Users?         @relation("UserBoardColumns", fields: [user_id], references: [id])
+    task      Tasks[]    @relation("ColumnTask")    
+}
+
+model Tasks {
+    id              Int             @id @default(autoincrement())
+    user_id         Int             // this column meaning the user who created the task or created_by
+    domain         String?
+    title           String
+    description     String?         @db.Text
+    boardColumnId   Int
+    due_date       DateTime?
+    time           String?
+    assignee_id    Int?
+    assignee_domain String?
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    user            Users?         @relation("UserTasks", fields: [user_id], references: [id])
+    boardColumn   Board_Column @relation("ColumnTask", fields: [boardColumnId], references: [id])
+    assignee    Users?         @relation("TaskAssignee", fields: [assignee_id], references: [id])
+    task_collaborators Task_Collaborators[] @relation("TaskCollaborators")
+    task_status_collaborators Task_Status_Collaborators[] @relation("TaskStatusCollaborators")
+}
+
+model Task_Collaborators {
+    id              Int             @id @default(autoincrement())
+    task_id         Int
+    user_id         Int
+    domain         String?
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    task            Tasks?         @relation("TaskCollaborators", fields: [task_id], references: [id])
+    user            Users?         @relation("UserTaskCollaborators", fields: [user_id], references: [id])
+    @@unique([task_id, user_id, domain])
+}
+
+model Task_Status_Collaborators {
+    id              Int             @id @default(autoincrement())
+    task_id         Int
+    user_id         Int
+    domain         String?
+    status         String?         @default("active") // "active" or "archived"
+    createdAt       DateTime        @default(now())
+    updatedAt       DateTime        @default(now())
+
+    task            Tasks?         @relation("TaskStatusCollaborators", fields: [task_id], references: [id])
+    user            Users?         @relation("UserTaskStatusCollaborators", fields: [user_id], references: [id])
+    @@unique([task_id, user_id, domain])
+}
+
+model Otp_Codes {
+    id        Int      @id @default(autoincrement())
+    email     String   @unique
+    code      String
+    expiresAt DateTime
+    attempts  Int      @default(0)
+    createdAt DateTime @default(now())
+}
